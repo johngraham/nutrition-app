@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Nutrition Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <h1>NutriTrack</h1>
+  </header>
+
+  <!-- ==================== LOG VIEW ==================== -->
+  <div id="view-log" class="view active">
+
+    <!-- Roster picker (primary logging) -->
+    <div id="log-picker-section">
+      <div id="log-list"></div>
+    </div>
+
+    <!-- Roster picker modal -->
+    <div id="roster-picker" style="display:none">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+          <h2 style="font-size:1.1rem">Pick a meal</h2>
+          <button class="btn btn-secondary btn-sm" onclick="closeRosterPicker()">Cancel</button>
+        </div>
+        <div id="roster-picker-list"></div>
+        <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px">
+          <button class="btn btn-secondary" onclick="openRogueForm()">Log off-roster meal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rogue (manual) entry form -->
+    <div id="rogue-form" style="display:none">
+      <div class="card">
+        <h2 style="font-size:1.1rem; margin-bottom:14px">Off-Roster Entry</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="rogue-date">
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" id="rogue-time">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>What was it?</label>
+          <input type="text" id="rogue-name" placeholder="e.g. Pizza at Joe's">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Calories</label>
+            <input type="number" id="rogue-calories" placeholder="0" inputmode="numeric">
+          </div>
+          <div class="form-group">
+            <label>Protein (g)</label>
+            <input type="number" id="rogue-protein" placeholder="0" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Carbs (g)</label>
+            <input type="number" id="rogue-carbs" placeholder="0" inputmode="numeric">
+          </div>
+          <div class="form-group">
+            <label>Fat (g)</label>
+            <input type="number" id="rogue-fat" placeholder="0" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fiber (g)</label>
+            <input type="number" id="rogue-fiber" placeholder="0" inputmode="numeric">
+          </div>
+          <div class="form-group">
+            <label>Water (ml)</label>
+            <input type="number" id="rogue-water" placeholder="0" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="rogue-memo" placeholder="Optional..."></textarea>
+        </div>
+        <div style="display:flex; gap:10px">
+          <button class="btn btn-secondary" onclick="closeRogueForm()" style="flex:1">Cancel</button>
+          <button class="btn btn-primary" onclick="saveRogueEntry()" style="flex:2">Log It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAB -->
+    <div id="log-fab" style="position:fixed; bottom:80px; right:max(20px, calc(50% - 220px)); z-index:50;">
+      <button class="btn btn-primary" onclick="openRosterPicker()" style="width:56px; height:56px; border-radius:50%; padding:0; font-size:1.5rem; box-shadow: var(--shadow-lg);">+</button>
+    </div>
+  </div>
+
+  <!-- ==================== ROSTER VIEW ==================== -->
+  <div id="view-roster" class="view">
+
+    <!-- Sub-nav: Ingredients / Meals -->
+    <div class="sub-nav">
+      <button class="sub-nav-btn active" data-sub="ingredients" onclick="switchRosterSub('ingredients')">Ingredients</button>
+      <button class="sub-nav-btn" data-sub="meals" onclick="switchRosterSub('meals')">Meals</button>
+    </div>
+
+    <!-- INGREDIENTS SUB-VIEW -->
+    <div id="roster-sub-ingredients" class="roster-sub active">
+      <div id="ingredient-form" style="display:none">
+        <div class="card">
+          <h2 id="ingredient-form-title" style="font-size:1.1rem; margin-bottom:14px">Add Ingredient</h2>
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="ing-name" placeholder="e.g. Chicken breast">
+          </div>
+          <div class="form-group">
+            <label>Serving</label>
+            <input type="text" id="ing-serving" placeholder="e.g. 100g, 1 tbsp, 1 medium">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Calories</label>
+              <input type="number" id="ing-calories" placeholder="0" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label>Protein (g)</label>
+              <input type="number" id="ing-protein" placeholder="0" inputmode="numeric">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Carbs (g)</label>
+              <input type="number" id="ing-carbs" placeholder="0" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label>Fat (g)</label>
+              <input type="number" id="ing-fat" placeholder="0" inputmode="numeric">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fiber (g)</label>
+              <input type="number" id="ing-fiber" placeholder="0" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label>Water (ml)</label>
+              <input type="number" id="ing-water" placeholder="0" inputmode="numeric">
+            </div>
+          </div>
+          <div style="display:flex; gap:10px">
+            <button class="btn btn-secondary" onclick="closeIngredientForm()" style="flex:1">Cancel</button>
+            <button class="btn btn-primary" onclick="saveIngredientForm()" style="flex:2">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ingredient-list-section">
+        <div style="margin-bottom:12px">
+          <button class="btn btn-primary" onclick="openIngredientForm()">+ Add Ingredient</button>
+        </div>
+        <div id="ingredient-list"></div>
+      </div>
+    </div>
+
+    <!-- MEALS SUB-VIEW -->
+    <div id="roster-sub-meals" class="roster-sub">
+      <div id="meal-def-form" style="display:none">
+        <div class="card">
+          <h2 id="meal-def-form-title" style="font-size:1.1rem; margin-bottom:14px">Create Meal</h2>
+          <div class="form-group">
+            <label>Meal Name</label>
+            <input type="text" id="mdef-name" placeholder="e.g. Oatmeal PB Banana">
+          </div>
+          <div class="form-group">
+            <label>Meal Type</label>
+            <div class="meal-type-group">
+              <button class="meal-type-btn" data-type="go-to">Go-to</button>
+              <button class="meal-type-btn" data-type="safe">Safe</button>
+              <button class="meal-type-btn" data-type="backup">Backup</button>
+              <button class="meal-type-btn" data-type="social">Social</button>
+            </div>
+          </div>
+
+          <!-- Ingredient composer -->
+          <div class="form-group">
+            <label>Ingredients</label>
+            <div id="mdef-ingredients-list"></div>
+            <div class="form-row" style="margin-top:8px">
+              <select id="mdef-ing-select" class="form-select">
+                <option value="">Pick ingredient...</option>
+              </select>
+              <input type="number" id="mdef-ing-servings" placeholder="Qty" value="1" inputmode="numeric" style="max-width:70px">
+              <button class="btn btn-secondary btn-sm" onclick="addIngredientToMeal()" style="white-space:nowrap">Add</button>
+            </div>
+          </div>
+
+          <!-- Live macro total -->
+          <div id="mdef-macro-total" class="macro-check"></div>
+
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="mdef-memo" placeholder="Optional..."></textarea>
+          </div>
+
+          <div style="display:flex; gap:10px">
+            <button class="btn btn-secondary" onclick="closeMealDefForm()" style="flex:1">Cancel</button>
+            <button class="btn btn-primary" onclick="saveMealDefForm()" style="flex:2">Save Meal</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="meal-def-list-section">
+        <div style="margin-bottom:12px">
+          <button class="btn btn-primary" onclick="openMealDefForm()">+ Create Meal</button>
+        </div>
+        <div id="meal-def-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PLAN VIEW ==================== -->
+  <div id="view-plan" class="view">
+    <div id="plan-form" style="display:none">
+      <div class="card">
+        <h2 id="plan-form-title" style="font-size:1.1rem; margin-bottom:14px">New Plan</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Starts on</label>
+            <input type="date" id="plan-start">
+          </div>
+          <div class="form-group">
+            <label>Label (optional)</label>
+            <input type="text" id="plan-label" placeholder="e.g. Cut, Maintenance">
+          </div>
+        </div>
+        <div class="section-header">Daily Targets</div>
+        <div class="form-group">
+          <label>Calories</label>
+          <div class="macro-input-row">
+            <input type="number" id="plan-calories" placeholder="e.g. 2000" inputmode="numeric">
+            <select id="plan-dir-calories" class="direction-select">
+              <option value="ceiling">&le;</option>
+              <option value="target">&asymp;</option>
+              <option value="floor">&ge;</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Protein (g)</label>
+            <div class="macro-input-row">
+              <input type="number" id="plan-protein" placeholder="e.g. 120" inputmode="numeric">
+              <select id="plan-dir-protein" class="direction-select">
+                <option value="floor">&ge;</option>
+                <option value="target">&asymp;</option>
+                <option value="ceiling">&le;</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Carbs (g)</label>
+            <div class="macro-input-row">
+              <input type="number" id="plan-carbs" placeholder="0" inputmode="numeric">
+              <select id="plan-dir-carbs" class="direction-select">
+                <option value="target">&asymp;</option>
+                <option value="floor">&ge;</option>
+                <option value="ceiling">&le;</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fat (g)</label>
+            <div class="macro-input-row">
+              <input type="number" id="plan-fat" placeholder="0" inputmode="numeric">
+              <select id="plan-dir-fat" class="direction-select">
+                <option value="ceiling">&le;</option>
+                <option value="target">&asymp;</option>
+                <option value="floor">&ge;</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Fiber (g)</label>
+            <div class="macro-input-row">
+              <input type="number" id="plan-fiber" placeholder="0" inputmode="numeric">
+              <select id="plan-dir-fiber" class="direction-select">
+                <option value="floor">&ge;</option>
+                <option value="target">&asymp;</option>
+                <option value="ceiling">&le;</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Water (ml)</label>
+          <div class="macro-input-row">
+            <input type="number" id="plan-water" placeholder="0" inputmode="numeric">
+            <select id="plan-dir-water" class="direction-select">
+              <option value="floor">&ge;</option>
+              <option value="target">&asymp;</option>
+              <option value="ceiling">&le;</option>
+            </select>
+          </div>
+        </div>
+        <div id="macro-check" class="macro-check"></div>
+        <div style="display:flex; gap:10px">
+          <button class="btn btn-secondary" onclick="closePlanForm()" style="flex:1">Cancel</button>
+          <button class="btn btn-primary" onclick="savePlanForm()" style="flex:2">Save Plan</button>
+        </div>
+      </div>
+    </div>
+    <div id="plan-list-section">
+      <div style="margin-bottom:12px">
+        <button class="btn btn-primary" onclick="openPlanForm()">+ New Plan</button>
+      </div>
+      <div id="plan-list"></div>
+    </div>
+
+    <!-- Data Management -->
+    <div class="section-header" style="margin-top:32px">Data</div>
+    <div class="card">
+      <div style="display:flex; gap:10px">
+        <button class="btn btn-secondary" onclick="doExportDB()" style="flex:1">Export Backup</button>
+        <label class="btn btn-secondary" style="flex:1; cursor:pointer">
+          Import Backup
+          <input type="file" id="import-file" accept=".db,.sqlite" style="display:none" onchange="doImportDB(this)">
+        </label>
+      </div>
+      <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:8px">
+        Export saves your full database as a file. Import replaces all current data.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD VIEW ==================== -->
+  <div id="view-dashboard" class="view">
+    <div id="dashboard-content"></div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button data-view="log" class="active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Log
+  </button>
+  <button data-view="roster">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    Roster
+  </button>
+  <button data-view="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+    Plan
+  </button>
+  <button data-view="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    Dashboard
+  </button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script src="db.js"></script>
+<script src="seed.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
